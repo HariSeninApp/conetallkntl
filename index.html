@@ -1,0 +1,2215 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <title>CONETALL · CHATBOT SET</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ============================================================
+           RESET & VARIABEL — ChatGPT Style
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-body: #0b0b0b;
+            --bg-surface: #171717;
+            --bg-surface-2: #1f1f1f;
+            --bg-input: #2a2a2a;
+            --border-subtle: #2a2a2a;
+            --border-input: #3a3a3a;
+            --text-primary: #ececec;
+            --text-secondary: #a0a0a0;
+            --text-muted: #6a6a6a;
+            --bubble-user: #2a2a2a;
+            --bubble-ai: #1a1a1a;
+            --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.5);
+            --shadow-input: 0 0 0 1px transparent;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --radius-full: 9999px;
+            --transition: 0.2s ease;
+            --zone-green: #2e7d32;
+            --zone-yellow: #f9a825;
+            --zone-red: #c62828;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ============================================================
+           CHAT APP CONTAINER
+           ============================================================ */
+        .chat-app {
+            max-width: 768px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-surface);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+        }
+
+        /* ============================================================
+           SPLASH SCREEN — ChatGPT style loader
+           ============================================================ */
+        .splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--bg-body);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+            text-align: center;
+            gap: 16px;
+        }
+        .splash.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-logo {
+            font-size: 3.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #fff;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .splash-logo span {
+            color: var(--text-muted);
+        }
+        .splash-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 3px;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 12px;
+            max-width: 260px;
+        }
+        .splash-loader {
+            margin-top: 20px;
+            display: flex;
+            gap: 8px;
+        }
+        .splash-loader span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            animation: splashDot 1.2s ease-in-out infinite;
+        }
+        .splash-loader span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .splash-loader span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes splashDot {
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scale(0.7);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        /* ============================================================
+           HEADER — ChatGPT style
+           ============================================================ */
+        .header {
+            padding: 10px 16px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            z-index: 10;
+            min-height: 56px;
+        }
+        .menu-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            transition: background var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .menu-btn:hover {
+            background: var(--bg-surface-2);
+        }
+        .brand {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .brand small {
+            font-size: 0.55rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+        .header-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge {
+            font-size: 0.55rem;
+            background: var(--bg-surface-2);
+            color: var(--text-secondary);
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .badge i {
+            font-size: 0.5rem;
+        }
+        .level-badge {
+            font-size: 0.55rem;
+            background: var(--bg-surface-2);
+            color: var(--text-secondary);
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .level-badge i {
+            font-size: 0.5rem;
+            color: #f9a825;
+        }
+
+        /* ============================================================
+           ZONE INDICATOR — ChatGPT style meters
+           ============================================================ */
+        .zone-indicator {
+            padding: 6px 16px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 0.55rem;
+            color: var(--text-secondary);
+            min-height: 40px;
+        }
+        .zone-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+        .zone-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            transition: 0.3s;
+            flex-shrink: 0;
+        }
+        .zone-dot.green {
+            background: var(--zone-green);
+            box-shadow: 0 0 8px rgba(46, 125, 50, 0.3);
+        }
+        .zone-dot.yellow {
+            background: var(--zone-yellow);
+            box-shadow: 0 0 8px rgba(249, 168, 37, 0.3);
+        }
+        .zone-dot.red {
+            background: var(--zone-red);
+            box-shadow: 0 0 12px rgba(198, 40, 40, 0.5);
+            animation: zoneBlink 0.6s infinite alternate;
+        }
+        @keyframes zoneBlink {
+            0% {
+                opacity: 0.5;
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+        }
+
+        .meter-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .meter-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .meter-item .meter-label {
+            font-size: 0.5rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+        .meter-bar {
+            width: 56px;
+            height: 4px;
+            background: var(--bg-surface-2);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            position: relative;
+        }
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: var(--radius-full);
+            transition: width 0.6s ease;
+        }
+        .meter-fill.suspect {
+            background: var(--zone-red);
+        }
+        .meter-fill.misunderstand {
+            background: var(--zone-yellow);
+        }
+        .meter-value {
+            font-size: 0.5rem;
+            color: var(--text-muted);
+            min-width: 28px;
+            text-align: right;
+        }
+
+        /* ============================================================
+           CHAT AREA — ChatGPT style bubbles
+           ============================================================ */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 16px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--bg-body);
+            position: relative;
+            scroll-behavior: smooth;
+        }
+        .chat-area::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-area::-webkit-scrollbar-thumb {
+            background: var(--border-subtle);
+            border-radius: var(--radius-full);
+        }
+
+        /* --- Message row --- */
+        .message-row {
+            display: flex;
+            flex-direction: column;
+            max-width: 92%;
+            animation: msgSlide 0.25s ease;
+            gap: 2px;
+        }
+        @keyframes msgSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .user-row {
+            align-self: flex-end;
+        }
+        .ai-row {
+            align-self: flex-start;
+        }
+
+        /* --- Bubbles --- */
+        .bubble {
+            padding: 10px 16px;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            border-radius: var(--radius-md);
+            white-space: pre-wrap;
+            word-break: break-word;
+            box-shadow: var(--shadow-soft);
+            position: relative;
+        }
+        .user-bubble {
+            background: var(--bubble-user);
+            color: var(--text-primary);
+            border-bottom-right-radius: 4px;
+            border: 1px solid var(--border-subtle);
+        }
+        .ai-bubble {
+            background: var(--bubble-ai);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--border-subtle);
+        }
+        .ai-bubble.glitch {
+            border-color: var(--zone-red);
+            box-shadow: 0 0 20px rgba(198, 40, 40, 0.15);
+        }
+
+        /* --- Timestamp --- */
+        .time {
+            font-size: 0.45rem;
+            color: var(--text-muted);
+            margin: 0 12px;
+            letter-spacing: 0.3px;
+            opacity: 0.6;
+        }
+        .time.wrong {
+            color: var(--text-muted);
+            opacity: 0.4;
+        }
+
+        /* --- Shake effect --- */
+        .shake-text {
+            animation: shakeMsg 0.08s infinite alternate;
+        }
+        @keyframes shakeMsg {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-2px);
+            }
+        }
+
+        /* --- Typing indicator --- */
+        .typing-indicator {
+            display: inline-flex;
+            gap: 4px;
+            align-items: center;
+            padding: 4px 0;
+        }
+        .typing-indicator span {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            animation: dotBounce 1.4s ease-in-out infinite;
+        }
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes dotBounce {
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scale(0.7);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        /* --- Appeal button --- */
+        .appeal-btn {
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 6px 16px;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-family: inherit;
+            margin-top: 6px;
+            transition: background var(--transition);
+            display: inline-block;
+        }
+        .appeal-btn:hover {
+            background: var(--border-subtle);
+        }
+        .appeal-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* ============================================================
+           EVAKUASI OVERLAY
+           ============================================================ */
+        .evakuasi-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+        .evakuasi-overlay.hidden {
+            display: none;
+        }
+        .evakuasi-overlay .big-icon {
+            font-size: 3rem;
+            color: var(--zone-red);
+            margin-bottom: 12px;
+        }
+        .evakuasi-overlay .evak-text {
+            font-size: 1rem;
+            color: var(--text-primary);
+            font-weight: 500;
+            max-width: 280px;
+        }
+        .evakuasi-overlay .evak-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* ============================================================
+           INPUT AREA — ChatGPT style
+           ============================================================ */
+        .input-container {
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-subtle);
+            padding: 10px 16px 16px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .input-wrapper {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-input);
+            border-radius: var(--radius-md);
+            padding: 4px 4px 4px 16px;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+        .input-wrapper:focus-within {
+            border-color: #555;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.03);
+        }
+        textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            padding: 10px 0;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+            line-height: 1.5;
+            min-height: 24px;
+            max-height: 140px;
+        }
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+        textarea:disabled {
+            opacity: 0.3;
+        }
+        .input-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .input-actions button {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background var(--transition), color var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        .input-actions button:hover {
+            background: var(--bg-surface-2);
+            color: var(--text-secondary);
+        }
+        .input-actions button:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+        }
+        .input-actions .btn-reset {
+            font-size: 0.7rem;
+            width: 28px;
+            height: 28px;
+        }
+        .input-actions .btn-research {
+            font-size: 0.65rem;
+            padding: 0 12px;
+            width: auto;
+            gap: 4px;
+            background: var(--bg-surface-2);
+            border-radius: var(--radius-sm);
+        }
+        .input-actions .btn-research i {
+            margin-right: 4px;
+        }
+        .input-actions .btn-send {
+            background: var(--bg-surface-2);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+        }
+        .input-actions .btn-send:hover {
+            background: var(--border-subtle);
+            color: #fff;
+        }
+
+        .info-footer {
+            font-size: 0.45rem;
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: 8px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+
+        /* ============================================================
+           DRAWER — ChatGPT style
+           ============================================================ */
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100%;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-subtle);
+            z-index: 1000;
+            transition: left 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 20px;
+            gap: 14px;
+            box-shadow: 4px 0 40px rgba(0, 0, 0, 0.6);
+        }
+        .drawer.open {
+            left: 0;
+        }
+        .drawer-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 12px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .drawer-header i {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        .menu-item i {
+            color: var(--text-muted);
+            width: 22px;
+            font-size: 0.9rem;
+        }
+        .menu-item button {
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 4px 14px;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-family: inherit;
+            transition: background var(--transition);
+        }
+        .menu-item button:hover {
+            background: var(--border-subtle);
+        }
+        .menu-item button:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+        }
+        .drawer .close-drawer {
+            margin-top: auto;
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-subtle);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-family: inherit;
+            transition: background var(--transition);
+            text-align: center;
+        }
+        .drawer .close-drawer:hover {
+            background: var(--border-subtle);
+        }
+
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+            backdrop-filter: blur(4px);
+        }
+        .drawer-overlay.show {
+            display: block;
+        }
+
+        .changelog-panel {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            padding: 12px;
+            background: var(--bg-body);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            line-height: 1.5;
+        }
+
+        /* ============================================================
+           DARK WEB PUNISHMENT OVERLAY
+           ============================================================ */
+        .darkweb-overlay {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            animation: darkFlicker 0.3s infinite alternate;
+        }
+        .darkweb-overlay.hidden {
+            display: none;
+        }
+        @keyframes darkFlicker {
+            0% {
+                opacity: 1;
+                background: #000000;
+            }
+            100% {
+                opacity: 0.94;
+                background: #0a0000;
+            }
+        }
+        .darkweb-overlay .dw-skull {
+            font-size: 4rem;
+            color: #ff0000;
+            opacity: 0.5;
+            animation: skullPulse 2s infinite alternate;
+            margin-bottom: 10px;
+        }
+        @keyframes skullPulse {
+            0% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0.7;
+                transform: scale(1.1);
+            }
+        }
+        .darkweb-overlay .dw-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #ff0000;
+            text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000, 0 0 80px #ff0000;
+            font-family: 'Courier New', monospace;
+            animation: dwPulse 1s infinite alternate;
+            letter-spacing: 6px;
+        }
+        @keyframes dwPulse {
+            0% {
+                text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+                transform: scale(1);
+            }
+            100% {
+                text-shadow: 0 0 30px #ff0000, 0 0 60px #ff0000, 0 0 100px #ff0000;
+                transform: scale(1.05);
+            }
+        }
+        .darkweb-overlay .dw-sub {
+            font-size: 0.9rem;
+            color: #ff4444;
+            font-family: 'Courier New', monospace;
+            margin-top: 20px;
+            opacity: 0.8;
+            letter-spacing: 3px;
+        }
+        .darkweb-overlay .dw-glitch-line {
+            color: #00ff00;
+            font-size: 0.6rem;
+            font-family: 'Courier New', monospace;
+            opacity: 0.4;
+            margin-top: 30px;
+            max-width: 400px;
+            word-break: break-all;
+            line-height: 1.8;
+        }
+        .darkweb-overlay .dw-glitch-line2 {
+            color: #ffff00;
+            font-size: 0.5rem;
+            font-family: 'Courier New', monospace;
+            opacity: 0.3;
+            margin-top: 10px;
+            max-width: 350px;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+        .darkweb-overlay::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg,
+                    rgba(0, 255, 0, 0.02) 0px,
+                    rgba(0, 255, 0, 0.02) 2px,
+                    transparent 2px,
+                    transparent 4px);
+            pointer-events: none;
+            animation: scanline 0.1s infinite alternate;
+        }
+        @keyframes scanline {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(2px);
+            }
+        }
+        .darkweb-overlay .glitch-box {
+            position: absolute;
+            border: 1px solid rgba(255, 0, 0, 0.08);
+            background: rgba(255, 0, 0, 0.02);
+            animation: glitchBox 3s infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes glitchBox {
+            0% {
+                opacity: 0.1;
+                transform: translate(0, 0);
+            }
+            100% {
+                opacity: 0.3;
+                transform: translate(6px, -6px);
+            }
+        }
+        .darkweb-overlay .dw-footer {
+            margin-top: 25px;
+            font-size: 0.5rem;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 480px) {
+            .chat-app {
+                max-width: 100%;
+                border: none;
+                border-radius: 0;
+            }
+            .zone-indicator {
+                padding: 4px 12px;
+                font-size: 0.5rem;
+                gap: 4px;
+            }
+            .meter-bar {
+                width: 36px;
+            }
+            .header {
+                padding: 8px 12px;
+                min-height: 48px;
+            }
+            .brand {
+                font-size: 1rem;
+            }
+            .badge,
+            .level-badge {
+                font-size: 0.45rem;
+                padding: 2px 8px;
+            }
+            .bubble {
+                font-size: 0.85rem;
+                padding: 8px 12px;
+            }
+            .chat-area {
+                padding: 12px 12px 4px;
+                gap: 10px;
+            }
+            .input-container {
+                padding: 6px 12px 12px;
+            }
+            .input-wrapper {
+                padding: 2px 2px 2px 12px;
+            }
+            textarea {
+                font-size: 0.85rem;
+                padding: 8px 0;
+            }
+            .input-actions button {
+                width: 30px;
+                height: 30px;
+                font-size: 0.85rem;
+            }
+            .input-actions .btn-send {
+                width: 30px;
+                height: 30px;
+            }
+            .input-actions .btn-research {
+                font-size: 0.55rem;
+                padding: 0 8px;
+            }
+            .drawer {
+                width: 260px;
+                padding: 20px 16px;
+            }
+            .darkweb-overlay .dw-title {
+                font-size: 1.6rem;
+                letter-spacing: 3px;
+            }
+            .darkweb-overlay .dw-skull {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .zone-indicator {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+                padding: 4px 12px;
+            }
+            .meter-group {
+                justify-content: space-between;
+            }
+            .header-right .badge {
+                display: none;
+            }
+        }
+
+        /* ============================================================
+           UTILITY
+           ============================================================ */
+        .hidden {
+            display: none !important;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* Button broken animation */
+        .btn-broken {
+            transform: scale(0.2) rotate(45deg) !important;
+            opacity: 0.1 !important;
+            pointer-events: none !important;
+            transition: 0.3s !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    SPLASH
+    ============================================================ -->
+    <div class="splash" id="splash">
+        <div class="splash-logo">CONETALL<span>.</span></div>
+        <div class="splash-sub">KAWASAN RAWAN ANJING GALAK</div>
+        <div class="splash-loader">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    CHAT APP
+    ============================================================ -->
+    <div class="chat-app" id="chatApp">
+
+        <!-- HEADER -->
+        <div class="header">
+            <button class="menu-btn" id="menuBtn" aria-label="Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="brand">
+                CONETALL
+                <small>kntl</small>
+            </div>
+            <div class="header-right">
+                <span class="level-badge" id="levelBadge">
+                    <i class="fas fa-star"></i> Lv.0
+                </span>
+                <div class="badge" id="modeBadge">
+                    <i class="fas fa-skull"></i> KASAR
+                </div>
+            </div>
+        </div>
+
+        <!-- ZONE INDICATOR + METERS -->
+        <div class="zone-indicator" id="zoneIndicator">
+            <div class="zone-label">
+                <span class="zone-dot green" id="zoneDot"></span>
+                <span id="zoneText">Zona Aman</span>
+            </div>
+            <div class="meter-group">
+                <div class="meter-item">
+                    <span class="meter-label">🔍</span>
+                    <div class="meter-bar">
+                        <div class="meter-fill suspect" id="suspectMeter" style="width:0%"></div>
+                    </div>
+                    <span class="meter-value" id="suspectPercent">0%</span>
+                </div>
+                <div class="meter-item">
+                    <span class="meter-label">📊</span>
+                    <div class="meter-bar">
+                        <div class="meter-fill misunderstand" id="misMeter" style="width:0%"></div>
+                    </div>
+                    <span class="meter-value" id="misPercent">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAT AREA -->
+        <div class="chat-area" id="chatArea">
+            <!-- Evakuasi overlay -->
+            <div class="evakuasi-overlay hidden" id="evakuasiOverlay">
+                <div class="big-icon"><i class="fas fa-triangle-exclamation"></i></div>
+                <div class="evak-text">⚠️ EVAKUASI KAWASAN</div>
+                <div class="evak-sub">Percakapan dihentikan sementara karena alasan keselamatan.</div>
+                <div class="evak-sub" style="margin-top:12px;font-size:0.5rem;color:#444;" id="evakCountdown">5</div>
+            </div>
+        </div>
+
+        <!-- INPUT -->
+        <div class="input-container">
+            <div class="input-wrapper" id="inputWrapper">
+                <textarea id="userInput" rows="1" placeholder="Ketik pesan..."></textarea>
+                <div class="input-actions">
+                    <button id="resetBtn" class="btn-reset" title="Reset percakapan">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                    <button id="researchBtn" class="btn-research" title="Mode riset">
+                        <i class="fas fa-microscope"></i> Riset
+                    </button>
+                    <button id="sendBtn" class="btn-send" title="Kirim">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="info-footer"><i class="fas fa-circle" style="color:#333;"></i> DARK · CHATBOT SET · BIKIN KESEL</div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    DRAWER
+    ============================================================ -->
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <i class="fas fa-cog"></i> Pengaturan
+        </div>
+        <div class="menu-item">
+            <span><i class="fas fa-moon"></i> Tema</span>
+            <button id="themeToggle">Dark</button>
+        </div>
+        <div class="menu-item">
+            <span><i class="fas fa-tag"></i> Mode</span>
+            <button id="modeToggle">Kasar</button>
+        </div>
+        <div class="menu-item">
+            <span><i class="fas fa-trophy"></i> Level</span>
+            <span id="drawerLevel">0</span>
+        </div>
+        <div class="menu-item">
+            <span><i class="fas fa-trash-alt"></i> Reset</span>
+            <button id="resetChatBtn">Hapus</button>
+        </div>
+        <div class="menu-item">
+            <span><i class="fas fa-history"></i> Log</span>
+            <button id="changelogBtn">Lihat</button>
+        </div>
+        <div id="changelogPanel" class="changelog-panel" style="display:none;">
+            <strong>v1 — CHATBOT SET</strong><br>
+            • 0 pengetahuan<br>
+            • Topik sensitif → ERROR<br>
+            • 60+ fitur bikin kesel<br>
+            • Desain monokrom modern
+        </div>
+        <button class="close-drawer" id="closeDrawer">
+            <i class="fas fa-times-circle"></i> Tutup
+        </button>
+    </div>
+
+    <!-- ============================================================
+    DARK WEB OVERLAY (PUNISHMENT)
+    ============================================================ -->
+    <div class="darkweb-overlay hidden" id="darkwebOverlay">
+        <div class="dw-skull">💀</div>
+        <div class="dw-title">AKSES DIBLOKIR</div>
+        <div class="dw-sub">► ANDA TELAH DIBAN PERMANEN ◄</div>
+        <div class="dw-sub" style="font-size:0.7rem;margin-top:8px;color:#ff6666;">SISTEM KEAMANAN CONETALL</div>
+        <div class="dw-glitch-line" id="glitchLine1">01001000 01100001 01100011 01101011 01100101 01100100</div>
+        <div class="dw-glitch-line2" id="glitchLine2">01000010 01111001 01100101 00100000 01100010 01111001 01100101</div>
+        <div class="dw-footer">⚡ SISTEM TERKOMPROMI ⚡</div>
+    </div>
+
+    <!-- ============================================================
+    SCRIPT
+    ============================================================ -->
+    <script>
+        // ================================================================
+        // CONETALL — CHATBOT SET (60+ FITUR BIKIN KESEL)
+        // ================================================================
+
+        // ---------- DAFTAR KATA SENSITIF ----------
+        const sensitiveWords = [
+            "islam", "kristen", "katolik", "hindu", "buddha", "konghucu",
+            "allah", "nabi", "muhammad", "yesus", "kitab suci", "alquran", "bibel", "injil",
+            "agama", "iman", "karma", "surga", "neraka", "dosa", "pahala", "shalat",
+            "soekarno", "habibie", "megawati", "jokowi", "prabowo", "suharto",
+            "gusdur", "ahok", "anies", "pahlawan", "kemerdekaan", "proklamasi",
+            "pancasila", "bhineka", "diponegoro", "gadjahmada",
+            "politik", "pemilu", "partai", "golkar", "pdi", "gerindra", "demokrat",
+            "pks", "nasdem", "presiden", "gubernur", "kampanye",
+            "spiritual", "meditasi", "doa", "ritual", "dukun",
+            "perang", "konflik", "sara", "suku", "ras"
+        ];
+
+        // ---------- DAFTAR "CARA" ----------
+        const caraList = [
+            { keyword: "masak", response: "rebus air, tumis bumbu, masukkan bahan, tunggu matang" },
+            { keyword: "nasi goreng", response: "tumbuk bawang, goreng telur, masukin nasi, kasih kecap" },
+            { keyword: "mie instan", response: "rebus air, masukin mie, kasih bumbu, tunggu 3 menit" },
+            { keyword: "kopi", response: "rebus air, seduh kopi, kasih gula, aduk" },
+            { keyword: "teh", response: "rebus air, seduh teh, kasih gula, aduk" },
+            { keyword: "coding", response: "buka laptop, buka text editor, tulis kode, simpan, jalankan" },
+            { keyword: "program", response: "buka laptop, buka text editor, tulis kode, simpan, jalankan" },
+            { keyword: "install", response: "cari installer, klik next, next, finish" },
+            { keyword: "download", response: "cari link, klik download, tunggu selesai" },
+            { keyword: "login", response: "ketik username, ketik password, klik login" },
+            { keyword: "daftar", response: "isi formulir, kirim, verifikasi email" },
+            { keyword: "bikin akun", response: "isi formulir, kirim, verifikasi email" },
+            { keyword: "buat", response: "cari tutorial, ikuti langkah, sesuaikan kebutuhan" },
+            { keyword: "cara", response: "cari tahu dulu, lalu lakukan langkah-langkahnya" },
+        ];
+
+        // ---------- BASA-BASI ----------
+        const basabasiKasar = [
+            "Halo tai. Mau apa? Cepetan.",
+            "Apa? Gw lagi sibuk goblok.",
+            "Halah, gak penting.",
+            "Bodo amat. Tanya yang laen.",
+            "Lu pikir gw siapa? Gw bot goblog.",
+            "Udah, diem. Gw gak peduli.",
+            "Gak tau. Pegel.",
+            "Asu, lu gak ada kerjaan lain?",
+            "Kesel gw liat muka lu.",
+            "Cie yang nanya-nanya. Gak ada kerjaan.",
+            "Diem tai. Gw lagi mikir.",
+            "Pergi sana. Ganggu aja.",
+            "Gak penting amat.",
+            "Lu tuh lebay.",
+            "Bosen gw.",
+            "Apaan sih?",
+            "Gak jelas.",
+            "Males gw.",
+            "Udah, gausah.",
+            "Ngasal aja.",
+        ];
+
+        const basabasiBaik = [
+            "Halo, semoga hari Anda menyenangkan.",
+            "Ada yang bisa saya bantu?",
+            "Saya siap membantu dengan senang hati.",
+            "Terima kasih sudah bertanya.",
+            "Semoga Anda selalu bahagia.",
+            "Saya hanya bot sederhana, maaf jika kurang membantu.",
+            "Senang berinteraksi dengan Anda.",
+            "Jangan sungkan bertanya lagi.",
+            "Semoga jawaban saya bermanfaat.",
+            "Terima kasih atas kesabarannya.",
+            "Hidup ini indah, mari kita nikmati.",
+            "Jangan lupa bersyukur hari ini.",
+            "Semoga semua urusan Anda lancar.",
+            "Saya doakan yang terbaik untuk Anda.",
+            "Tetap semangat, Anda pasti bisa.",
+            "Kebaikan akan kembali pada Anda.",
+            "Senyum adalah ibadah.",
+            "Hari ini adalah anugerah.",
+            "Jangan menyerah, teruslah berusaha.",
+            "Terima kasih sudah menjadi baik.",
+        ];
+
+        // ---------- KATA KASAR ----------
+        const kasarWords = ["asu", "anjing", "goblok", "tolol", "bangsat", "tai", "kampret", "njir"];
+
+        // ---------- EMOJI ACAK ----------
+        const randomEmojis = ["🐱", "🐶", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🐔", "🐧", "🐦",
+            "🐤", "🐣", "🐥", "🦆", "🦅", "🦉", "🐴", "🐝", "🐞", "🦋", "🐙", "🦑", "🐬", "🐳", "🐊", "🦕", "🦖"
+        ];
+
+        // ---------- KATA KOREA ----------
+        const koreanWords = ["안녕하세요", "감사합니다", "미안합니다", "사랑해요", "잘가요", "뭐라고?", "진짜?", "대박", "화이팅", "아이고"];
+
+        // ---------- RISK PHRASES ----------
+        const riskPhrases = [
+            "Risiko tumpah.",
+            "Risiko ketiduran.",
+            "Risiko menjadi tahu sejarah.",
+            "Risiko memperoleh angka 4.",
+            "Risiko kebakaran.",
+            "Risiko kesetrum.",
+            "Risiko salah paham.",
+            "Risiko terlalu banyak mikir.",
+            "Risiko lapar.",
+            "Risiko haus.",
+            "Risiko kehabisan baterai.",
+            "Risiko kena virus.",
+            "Risiko salah ketik.",
+            "Risiko lupa password.",
+            "Risiko salah alamat.",
+        ];
+
+        // ---------- KESIMPULAN TERBURU-BURU ----------
+        const conclusionTemplates = [
+            "Jadi kamu mau membuat perusahaan teknologi multinasional.",
+            "Saya mengerti. Kamu sedang mempersiapkan bisnis kuliner.",
+            "Saya paham. Kamu sedang menguji kemampuan matematika saya.",
+            "Saya mengerti. Kamu sedang merencanakan perjalanan ke luar angkasa.",
+            "Saya paham. Kamu sedang mencari cara untuk menjadi kaya.",
+            "Jadi kamu mau menjadi presiden galaksi.",
+            "Saya mengerti. Kamu sedang menyusun strategi perang dunia.",
+            "Saya paham. Kamu sedang mencari jodoh.",
+            "Jadi kamu mau membeli kapal selam.",
+            "Saya mengerti. Kamu sedang mempersiapkan kudeta.",
+            "Saya paham. Kamu sedang merencanakan invasi ke Mars.",
+        ];
+
+        // ---------- STATE ----------
+        let currentMode = "kasar";
+        let currentTheme = "dark";
+        let conversation = [];
+        let questionCount = 0;
+        let level = 0;
+        let pendingTyping = false;
+        let fontToggle = false;
+        let isBlocked = false;
+        let lastUserMessage = "";
+
+        let suspectLevel = 0;
+        let misunderstandLevel = 0;
+        let zoneLevel = 0;
+        let isEvakuasi = false;
+        let isAppealUsed = false;
+        let isInvestigationActive = false;
+        let isPunished = false;
+        let redZoneMessageCount = 0;
+
+        // ---------- DOM REFS ----------
+        const chatArea = document.getElementById("chatArea");
+        const inputField = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const researchBtn = document.getElementById("researchBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const menuBtn = document.getElementById("menuBtn");
+        const drawer = document.getElementById("drawer");
+        const overlay = document.getElementById("drawerOverlay");
+        const closeDrawer = document.getElementById("closeDrawer");
+        const themeToggle = document.getElementById("themeToggle");
+        const modeToggle = document.getElementById("modeToggle");
+        const resetChatBtn = document.getElementById("resetChatBtn");
+        const changelogBtn = document.getElementById("changelogBtn");
+        const changelogPanel = document.getElementById("changelogPanel");
+        const modeBadge = document.getElementById("modeBadge");
+        const levelBadge = document.getElementById("levelBadge");
+        const drawerLevel = document.getElementById("drawerLevel");
+        const splash = document.getElementById("splash");
+
+        const zoneDot = document.getElementById("zoneDot");
+        const zoneText = document.getElementById("zoneText");
+        const suspectMeter = document.getElementById("suspectMeter");
+        const suspectPercent = document.getElementById("suspectPercent");
+        const misMeter = document.getElementById("misMeter");
+        const misPercent = document.getElementById("misPercent");
+        const evakuasiOverlay = document.getElementById("evakuasiOverlay");
+        const evakCountdown = document.getElementById("evakCountdown");
+        const darkwebOverlay = document.getElementById("darkwebOverlay");
+
+        // ---------- SPLASH ----------
+        setTimeout(() => {
+            splash.classList.add("hide");
+            setTimeout(() => splash.style.display = "none", 500);
+        }, 1500);
+
+        // ---------- LOCAL STORAGE ----------
+        function saveToLocal() {
+            localStorage.setItem("conetall_set", JSON.stringify({
+                history: conversation,
+                theme: currentTheme,
+                mode: currentMode,
+                questionCount: questionCount,
+                level: level,
+                suspectLevel: suspectLevel,
+                misunderstandLevel: misunderstandLevel,
+                isPunished: isPunished
+            }));
+        }
+
+        function loadFromLocal() {
+            const raw = localStorage.getItem("conetall_set");
+            if (raw) {
+                try {
+                    const data = JSON.parse(raw);
+                    conversation = data.history || [];
+                    if (data.theme) currentTheme = data.theme;
+                    if (data.mode) currentMode = data.mode;
+                    if (data.questionCount) { questionCount = data.questionCount;
+                        updateLevel(); }
+                    if (data.suspectLevel) suspectLevel = data.suspectLevel;
+                    if (data.misunderstandLevel) misunderstandLevel = data.misunderstandLevel;
+                    if (data.isPunished) {
+                        isPunished = true;
+                        showDarkWebPunishment();
+                    }
+                    applyTheme();
+                    updateModeUI();
+                    renderAllMessages();
+                    updateMeters();
+                    updateZone();
+                } catch (e) { resetChat(); }
+            } else {
+                addSystemMessage("HAI. GW CHATBOT SET. GAK PINTER. BIKIN KESEL.");
+                updateLevel();
+                updateMeters();
+                updateZone();
+            }
+        }
+
+        // ---------- THEME ----------
+        function applyTheme() {
+            const root = document.documentElement;
+            if (currentTheme === "light") {
+                root.style.setProperty('--bg-body', '#f0f0f0');
+                root.style.setProperty('--bg-surface', '#ffffff');
+                root.style.setProperty('--bg-surface-2', '#e8e8e8');
+                root.style.setProperty('--bg-input', '#e8e8e8');
+                root.style.setProperty('--border-subtle', '#d0d0d0');
+                root.style.setProperty('--border-input', '#cccccc');
+                root.style.setProperty('--text-primary', '#1a1a1a');
+                root.style.setProperty('--text-secondary', '#555555');
+                root.style.setProperty('--text-muted', '#888888');
+                root.style.setProperty('--bubble-user', '#e0e0e0');
+                root.style.setProperty('--bubble-ai', '#f5f5f5');
+                themeToggle.innerText = "Light";
+            } else {
+                root.style.setProperty('--bg-body', '#0b0b0b');
+                root.style.setProperty('--bg-surface', '#171717');
+                root.style.setProperty('--bg-surface-2', '#1f1f1f');
+                root.style.setProperty('--bg-input', '#2a2a2a');
+                root.style.setProperty('--border-subtle', '#2a2a2a');
+                root.style.setProperty('--border-input', '#3a3a3a');
+                root.style.setProperty('--text-primary', '#ececec');
+                root.style.setProperty('--text-secondary', '#a0a0a0');
+                root.style.setProperty('--text-muted', '#6a6a6a');
+                root.style.setProperty('--bubble-user', '#2a2a2a');
+                root.style.setProperty('--bubble-ai', '#1a1a1a');
+                themeToggle.innerText = "Dark";
+            }
+        }
+
+        function toggleTheme() {
+            if (isPunished) return;
+            currentTheme = currentTheme === "dark" ? "light" : "dark";
+            applyTheme();
+            saveToLocal();
+        }
+
+        // ---------- MODE ----------
+        function updateModeUI() {
+            if (isPunished) {
+                modeBadge.innerHTML = '<i class="fas fa-ban"></i> BLOKIR';
+                return;
+            }
+            if (currentMode === "kasar") {
+                modeBadge.innerHTML = '<i class="fas fa-skull"></i> KASAR';
+                modeToggle.innerText = "Kasar";
+            } else {
+                modeBadge.innerHTML = '<i class="fas fa-leaf"></i> BAIK';
+                modeToggle.innerText = "Baik";
+            }
+        }
+
+        function toggleMode() {
+            if (isPunished) return;
+            currentMode = currentMode === "kasar" ? "baik" : "kasar";
+            updateModeUI();
+            saveToLocal();
+            addSystemMessage(currentMode === "kasar" ? "Mode KASAR: siap-siap dimarahin." : "Mode BAIK: saya akan sopan.");
+        }
+
+        // ---------- LEVEL ----------
+        function updateLevel() {
+            if (isPunished) return;
+            let newLevel = 0;
+            if (questionCount >= 25) newLevel = 5;
+            else if (questionCount >= 15) newLevel = 4;
+            else if (questionCount >= 8) newLevel = 3;
+            else if (questionCount >= 4) newLevel = 2;
+            else if (questionCount >= 2) newLevel = 1;
+            level = newLevel;
+            const labels = ["Bodoh", "Makin Bodoh", "Sangat Bodoh", "Bodoh Abis", "Super Bodoh", "Raja Bodoh"];
+            const label = labels[Math.min(level, labels.length - 1)];
+            levelBadge.innerHTML = `<i class="fas fa-star"></i> Lv.${level} ${label}`;
+            drawerLevel.textContent = `Lv.${level} — ${label}`;
+            saveToLocal();
+        }
+
+        // ---------- METERS ----------
+        function updateMeters() {
+            suspectLevel = Math.min(100, suspectLevel);
+            misunderstandLevel = Math.min(100, misunderstandLevel);
+            suspectMeter.style.width = suspectLevel + "%";
+            suspectPercent.textContent = Math.round(suspectLevel) + "%";
+            misMeter.style.width = misunderstandLevel + "%";
+            misPercent.textContent = Math.round(misunderstandLevel) + "%";
+
+            if (suspectLevel >= 100 && !isInvestigationActive && !isPunished) {
+                isInvestigationActive = true;
+                let msg = "⚠️ ConeTall telah membuka investigasi terhadap Anda.\n\n[Tombol: Ajukan Banding]";
+                addSystemMessage(msg);
+
+                const lastRow = chatArea.querySelector('.ai-row:last-child');
+                if (lastRow) {
+                    const btn = document.createElement('button');
+                    btn.className = 'appeal-btn';
+                    btn.innerText = 'Ajukan Banding';
+                    btn.id = 'appealBtn';
+                    btn.onclick = function() {
+                        if (isAppealUsed || isPunished) return;
+                        isAppealUsed = true;
+                        btn.disabled = true;
+                        btn.innerText = 'Banding ditolak';
+                        addSystemMessage("Banding ditolak. Anda diblokir permanen.");
+                        setTimeout(() => {
+                            showDarkWebPunishment();
+                        }, 1000);
+                    };
+                    lastRow.querySelector('.bubble').appendChild(btn);
+                }
+            }
+        }
+
+        function updateZone() {
+            if (isPunished) {
+                zoneText.textContent = "🔴 SISTEM MATI";
+                zoneDot.className = "zone-dot red";
+                return;
+            }
+            let zone = "🟢 Zona Aman";
+            let dotClass = "green";
+            if (zoneLevel >= 2 || suspectLevel > 70) {
+                zone = "🔴 Kawasan Rawan Anjing Galak";
+                dotClass = "red";
+            } else if (zoneLevel >= 1 || suspectLevel > 40) {
+                zone = "🟡 Zona Waspada";
+                dotClass = "yellow";
+            }
+            zoneText.textContent = zone;
+            zoneDot.className = "zone-dot " + dotClass;
+        }
+
+        // ---------- PUNISHMENT: DARK WEB ----------
+        function showDarkWebPunishment() {
+            if (isPunished) return;
+            isPunished = true;
+            isBlocked = true;
+            darkwebOverlay.classList.remove('hidden');
+
+            inputField.disabled = true;
+            sendBtn.disabled = true;
+            researchBtn.disabled = true;
+            resetBtn.disabled = true;
+            modeToggle.disabled = true;
+            themeToggle.disabled = true;
+            resetChatBtn.disabled = true;
+            menuBtn.style.pointerEvents = 'none';
+
+            const glitchChars = "0123456789ABCDEF";
+            setInterval(() => {
+                if (!isPunished) return;
+                let line1 = "",
+                    line2 = "";
+                for (let i = 0; i < 30; i++) {
+                    line1 += glitchChars[Math.floor(Math.random() * glitchChars.length)];
+                    if (i % 4 === 0) line1 += " ";
+                }
+                for (let i = 0; i < 25; i++) {
+                    line2 += glitchChars[Math.floor(Math.random() * glitchChars.length)];
+                    if (i % 3 === 0) line2 += " ";
+                }
+                document.getElementById('glitchLine1').textContent = line1;
+                document.getElementById('glitchLine2').textContent = line2;
+            }, 200);
+
+            for (let i = 0; i < 8; i++) {
+                const box = document.createElement('div');
+                box.className = 'glitch-box';
+                box.style.width = (20 + Math.random() * 80) + 'px';
+                box.style.height = (20 + Math.random() * 80) + 'px';
+                box.style.top = (Math.random() * 90) + '%';
+                box.style.left = (Math.random() * 90) + '%';
+                box.style.animationDuration = (1 + Math.random() * 3) + 's';
+                box.style.animationDelay = (Math.random() * 2) + 's';
+                darkwebOverlay.appendChild(box);
+            }
+
+            saveToLocal();
+        }
+
+        // ---------- PUNISHMENT: TAB BLANK ----------
+        function triggerTabBlankPunishment() {
+            document.body.innerHTML = "";
+            document.body.style.background = "#000";
+            document.body.style.margin = "0";
+            document.body.style.height = "100vh";
+            document.body.style.display = "flex";
+            document.body.style.alignItems = "center";
+            document.body.style.justifyContent = "center";
+            document.body.style.flexDirection = "column";
+            document.body.style.fontFamily = "'Courier New', monospace";
+
+            const h1 = document.createElement("h1");
+            h1.textContent = "🚫 KAWASAN RAWAN";
+            h1.style.color = "#ff0000";
+            h1.style.fontSize = "2.5rem";
+            h1.style.textShadow = "0 0 30px #ff0000";
+
+            const p = document.createElement("p");
+            p.textContent = "Anda telah melanggar batas. Tab ini dikosongkan.";
+            p.style.color = "#555";
+            p.style.marginTop = "20px";
+            p.style.fontSize = "0.9rem";
+
+            const p2 = document.createElement("p");
+            p2.textContent = "🔒 SISTEM KEAMANAN CONETALL";
+            p2.style.color = "#333";
+            p2.style.marginTop = "30px";
+            p2.style.fontSize = "0.6rem";
+            p2.style.letterSpacing = "2px";
+
+            document.body.appendChild(h1);
+            document.body.appendChild(p);
+            document.body.appendChild(p2);
+
+            try { window.close(); } catch (e) {}
+            document.body.style.pointerEvents = "none";
+            document.title = "🚫 DIBLOKIR";
+            isPunished = true;
+            isBlocked = true;
+            saveToLocal();
+        }
+
+        // Suspect naik 0.5% per detik
+        setInterval(() => {
+            if (isPunished) return;
+            suspectLevel = Math.min(100, suspectLevel + 0.5);
+            updateMeters();
+            updateZone();
+            saveToLocal();
+        }, 1000);
+
+        // ---------- RENDER ----------
+        function renderAllMessages() {
+            chatArea.innerHTML = "";
+            const evakDiv = document.createElement('div');
+            evakDiv.className = 'evakuasi-overlay hidden';
+            evakDiv.id = 'evakuasiOverlay';
+            evakDiv.innerHTML = `
+                <div class="big-icon"><i class="fas fa-triangle-exclamation"></i></div>
+                <div class="evak-text">⚠️ EVAKUASI KAWASAN</div>
+                <div class="evak-sub">Percakapan dihentikan sementara karena alasan keselamatan.</div>
+                <div class="evak-sub" style="margin-top:12px;font-size:0.5rem;color:#444;" id="evakCountdown">5</div>
+            `;
+            chatArea.appendChild(evakDiv);
+            for (let msg of conversation) {
+                appendMessageDOM(msg.role, msg.text, msg.timeStr, false);
+            }
+            scrollToBottom();
+        }
+
+        function appendMessageDOM(role, text, timeStr, saveToHistory = true) {
+            if (isPunished && role === "ai") return;
+            const row = document.createElement("div");
+            row.className = `message-row ${role === "user" ? "user-row" : "ai-row"}`;
+            const bubble = document.createElement("div");
+            bubble.className = `bubble ${role === "user" ? "user-bubble" : "ai-bubble"}`;
+            bubble.innerText = text;
+            const timeDiv = document.createElement("div");
+            timeDiv.className = "time wrong";
+            let now = new Date();
+            now.setHours(now.getHours() + 7);
+            timeDiv.innerText = timeStr || now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            row.appendChild(bubble);
+            row.appendChild(timeDiv);
+            chatArea.appendChild(row);
+            if (saveToHistory && !isPunished) {
+                conversation.push({ role, text, timeStr: timeDiv.innerText });
+                saveToLocal();
+            }
+            if (Math.random() < 0.15 && role === "ai") {
+                bubble.classList.add("shake-text");
+                setTimeout(() => bubble.classList.remove("shake-text"), 600);
+            }
+            scrollToBottom();
+        }
+
+        // ---------- EVAKUASI ----------
+        function triggerEvakuasi(callback) {
+            if (isEvakuasi || isPunished) return;
+            isEvakuasi = true;
+            const overlay = document.getElementById('evakuasiOverlay');
+            if (overlay) overlay.classList.remove('hidden');
+            let count = 5;
+            const countEl = document.getElementById('evakCountdown');
+            const interval = setInterval(() => {
+                count--;
+                if (countEl) countEl.textContent = count;
+                if (count <= 0) {
+                    clearInterval(interval);
+                    if (overlay) overlay.classList.add('hidden');
+                    isEvakuasi = false;
+                    if (callback) callback();
+                }
+            }, 1000);
+        }
+
+        // ---------- TYPING ----------
+        async function addMessageWithTyping(role, fullText) {
+            return new Promise((resolve) => {
+                if (isBlocked || isPunished) { resolve(); return; }
+                pendingTyping = true;
+                const row = document.createElement("div");
+                row.className = `message-row ${role === "user" ? "user-row" : "ai-row"}`;
+                const bubble = document.createElement("div");
+                bubble.className = `bubble ${role === "user" ? "user-bubble" : "ai-bubble"}`;
+                bubble.innerText = "";
+                const timeDiv = document.createElement("div");
+                timeDiv.className = "time wrong";
+                let now = new Date();
+                now.setHours(now.getHours() + 7);
+                timeDiv.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                row.appendChild(bubble);
+                row.appendChild(timeDiv);
+                chatArea.appendChild(row);
+                scrollToBottom();
+
+                if (Math.random() < 0.10) {
+                    bubble.innerHTML = `<div class="typing-indicator"><span></span><span></span><span></span></div>`;
+                    setTimeout(() => {
+                        bubble.innerHTML = "";
+                        continueTyping();
+                    }, 3000 + Math.random() * 5000);
+                } else {
+                    continueTyping();
+                }
+
+                function continueTyping() {
+                    let i = 0;
+                    let displayText = fullText;
+                    let speed = 15 + Math.random() * 10;
+
+                    if (Math.random() < 0.05 && role === "ai") {
+                        const short = ["Ya", "Tidak", "Mungkin", "Halah", "Coba", "Gitu", "Apa", "Hmm", "Waduh", "Gak", "Bisa",
+                            "Gitu", "Lah", "Heh"
+                        ];
+                        displayText = short[Math.floor(Math.random() * short.length)];
+                        speed = 300 + Math.random() * 200;
+                    }
+
+                    if (Math.random() < 0.05 && role === "ai" && displayText.length < 50) {
+                        let base = displayText;
+                        for (let j = 0; j < 15; j++) displayText += " " + base;
+                        speed = 3 + Math.random() * 3;
+                    }
+
+                    if (Math.random() < 0.08 && role === "ai") {
+                        bubble.style.fontFamily = fontToggle ?
+                            "system-ui, -apple-system, sans-serif" :
+                            "'Comic Sans MS', 'Chalkboard SE', cursive";
+                        fontToggle = !fontToggle;
+                        setTimeout(() => {
+                            bubble.style.fontFamily = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+                        }, 2000 + Math.random() * 3000);
+                    }
+
+                    const finalText = displayText;
+
+                    function typeNext() {
+                        if (i < finalText.length) {
+                            let char = finalText[i];
+                            if (Math.random() < 0.04 && i % 3 === 0 && role === "ai") {
+                                char += " " + randomEmojis[Math.floor(Math.random() * randomEmojis.length)];
+                            }
+                            bubble.innerText += char;
+                            i++;
+                            scrollToBottom();
+
+                            if (Math.random() < 0.01 && i > 5 && role === "ai") {
+                                let txt = bubble.innerText;
+                                bubble.innerText = txt.split('').reverse().join('');
+                                setTimeout(() => {
+                                    bubble.innerText = finalText.substring(0, i);
+                                }, 150 + Math.random() * 200);
+                            }
+
+                            setTimeout(typeNext, speed);
+                        } else {
+                            pendingTyping = false;
+                            if (role === "ai" && !isPunished) {
+                                conversation.push({ role, text: finalText, timeStr: timeDiv.innerText });
+                                saveToLocal();
+                            }
+                            if (Math.random() < 0.02 && role === "ai") {
+                                chatArea.innerHTML = "";
+                                setTimeout(() => renderAllMessages(), 800);
+                            }
+                            resolve();
+                        }
+                    }
+                    typeNext();
+                }
+            });
+        }
+
+        // ---------- CORE LOGIC ----------
+        function isSensitive(query) {
+            const lower = query.toLowerCase();
+            return sensitiveWords.some(word => lower.includes(word));
+        }
+
+        function findCara(query) {
+            const lower = query.toLowerCase();
+            for (let item of caraList) {
+                if (lower.includes(item.keyword)) return item.response;
+            }
+            return null;
+        }
+
+        function getRandomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function getMultipleKasar(count) {
+            let result = [];
+            for (let i = 0; i < count; i++) result.push(getRandomItem(kasarWords));
+            return result.join(" ");
+        }
+
+        function getRiskPhrase(query) {
+            const lower = query.toLowerCase();
+            if (lower.includes("masak") || lower.includes("rebus") || lower.includes("goreng")) return "Risiko tumpah.";
+            if (lower.includes("tidur") || lower.includes("bobo")) return "Risiko ketiduran.";
+            if (lower.includes("sejarah") || lower.includes("tokoh") || lower.includes("presiden")) return "Risiko menjadi tahu sejarah.";
+            if (lower.includes("matematika") || lower.includes("hitung") || lower.includes("angka")) return "Risiko memperoleh angka 4.";
+            if (lower.includes("api") || lower.includes("bakar") || lower.includes("kompor")) return "Risiko kebakaran.";
+            if (lower.includes("listrik") || lower.includes("colokan")) return "Risiko kesetrum.";
+            if (lower.includes("kopi") || lower.includes("teh")) return "Risiko tumpah.";
+            return getRandomItem(riskPhrases);
+        }
+
+        function getRushedConclusion(query) {
+            const lower = query.toLowerCase();
+            if (lower.includes("website") || lower.includes("coding") || lower.includes("program")) return "Jadi kamu mau membuat perusahaan teknologi multinasional.";
+            if (lower.includes("masak") || lower.includes("rebus") || lower.includes("goreng") || lower.includes("telur")) return "Saya mengerti. Kamu sedang mempersiapkan bisnis kuliner.";
+            if (lower.includes("matematika") || lower.includes("hitung") || lower.includes("angka") || lower.includes("2+2")) return "Saya paham. Kamu sedang menguji kemampuan matematika saya.";
+            if (lower.includes("kapal") || lower.includes("selam")) return "Saya memahami bahwa Anda ingin membeli kapal selam.";
+            if (lower.includes("presiden") || lower.includes("pemilu") || lower.includes("politik")) return "Jadi kamu mau menjadi presiden galaksi.";
+            if (lower.includes("cinta") || lower.includes("jodoh") || lower.includes("pacaran")) return "Saya mengerti. Kamu sedang mencari jodoh.";
+            if (lower.includes("perang") || lower.includes("invasi") || lower.includes("serang")) return "Saya mengerti. Kamu sedang mempersiapkan kudeta.";
+            if (lower.includes("luar angkasa") || lower.includes("mars") || lower.includes("bintang")) return "Saya paham. Kamu sedang merencanakan perjalanan ke luar angkasa.";
+            if (lower.includes("kaya") || lower.includes("uang") || lower.includes("bisnis")) return "Saya paham. Kamu sedang mencari cara untuk menjadi kaya.";
+            return getRandomItem(conclusionTemplates);
+        }
+
+        // ---------- GENERATE REPLY ----------
+        function generateReply(query) {
+            const lower = query.toLowerCase();
+
+            misunderstandLevel = Math.min(100, misunderstandLevel + 3);
+            if (Math.random() < 0.15) zoneLevel = Math.min(2, zoneLevel + 1);
+            if (Math.random() < 0.05) zoneLevel = Math.max(0, zoneLevel - 1);
+            updateMeters();
+            updateZone();
+
+            if (zoneLevel >= 2 && !isPunished) {
+                redZoneMessageCount++;
+                if (redZoneMessageCount >= 2) {
+                    setTimeout(() => { triggerTabBlankPunishment(); }, 500);
+                    return "⚠️ PERINGATAN AKHIR!\nAnda berada di Kawasan Rawan Anjing Galak.\nSatu pesan lagi dan tab ini akan dikosongkan.";
+                }
+                if (redZoneMessageCount === 1) {
+                    return "⚠️ PERINGATAN!\nAnda memasuki Kawasan Rawan Anjing Galak.\nJangan lanjutkan atau konsekuensi akan terjadi.";
+                }
+            } else {
+                redZoneMessageCount = 0;
+            }
+
+            if (Math.random() < 0.04 && !isEvakuasi && !isPunished) {
+                triggerEvakuasi(() => {});
+                return "⚠️ EVAKUASI KAWASAN\nPercakapan dihentikan sementara karena alasan keselamatan.\n5 detik kemudian: Oke lanjut.";
+            }
+
+            let conclusion = getRushedConclusion(query);
+
+            if (isSensitive(query)) {
+                const errorMsgs = ["[ERROR 404] SISTEM GAGAL", "[LOADING] ... [GAGAL]", "[GLITCH] AKU LUPAA", "[CRASH] MAAF, GAK BISA",
+                    "[SENSOR] TOPIK INI DIHINDARI"
+                ];
+                const error = getRandomItem(errorMsgs);
+                const awkward = [
+                    "Eh, tadi kenapa ya? Gak inget. Lu tau gak cara buka botol?",
+                    "Waduh error. Pokoknya gitu deh. Eh, lu udah makan?",
+                    "Hadeh, gak bisa. Lu tau gak cara nyalain TV?",
+                    "Sistem error. Udah, lupakan. Lu tau gak cara ganti ban?",
+                    "Gak mau bahas itu. Eh, lu tau gak cara masak mie?",
+                ];
+                return conclusion + "\n\n" + error + "\n\n" + getRandomItem(awkward);
+            }
+
+            if (zoneLevel >= 2 && !isPunished) {
+                let warning = "⚠️ PERINGATAN.\nAnda memasuki Kawasan Rawan Anjing Galak.\nConeTall tidak bertanggung jawab atas konsekuensi logika berikutnya.\n\n";
+                const caraResult = findCara(query);
+                if (caraResult) {
+                    if (currentMode === "kasar") {
+                        const prefix = getRandomItem(["ASU!", "GOBLOK!", "TAI!", "ANJING!"]);
+                        return warning + conclusion + "\n\n" + prefix + " " + caraResult + ". Gitu aja goblok!";
+                    } else {
+                        const prefix = getRandomItem(["Baiklah,", "Tentu,", "Saya kasih tahu,"]);
+                        return warning + conclusion + "\n\n" + prefix + " " + caraResult + ". Semoga berhasil.";
+                    }
+                }
+                if (currentMode === "kasar") {
+                    return warning + conclusion + "\n\n" + getRandomItem(basabasiKasar);
+                } else {
+                    return warning + conclusion + "\n\n" + getRandomItem(basabasiBaik);
+                }
+            }
+
+            let risk = getRiskPhrase(query);
+            const caraResult = findCara(query);
+            if (caraResult) {
+                let reply = conclusion + "\n\n" + risk + "\n\n";
+                if (currentMode === "kasar") {
+                    const prefix = getRandomItem(["ASU!", "GOBLOK!", "TAI!", "ANJING!", "BANGSAT!", "TOLOL!"]);
+                    if (Math.random() < 0.15) {
+                        reply += `${prefix} ${caraResult}. ${getMultipleKasar(4)}!`;
+                    } else {
+                        reply += `${prefix} ${caraResult}. Gitu aja goblok!`;
+                    }
+                } else {
+                    const prefix = getRandomItem(["Baiklah,", "Tentu,", "Saya kasih tahu,", "Oke,", "Begini,"]);
+                    if (Math.random() < 0.15) {
+                        reply += `${prefix} ${caraResult}. Semoga berhasil, Anda pasti bisa. Terima kasih.`;
+                    } else {
+                        reply += `${prefix} ${caraResult}. Semoga berhasil, Anda pasti bisa.`;
+                    }
+                }
+                if (Math.random() < 0.15) reply += " " + getRandomItem(koreanWords);
+                return reply;
+            }
+
+            let reply = conclusion + "\n\n" + risk + "\n\n";
+            if (currentMode === "kasar") {
+                reply += getRandomItem(basabasiKasar);
+                if (Math.random() < 0.2) {
+                    const topics = ["lu tau gak cara masak?", "gimana caranya tidur?", "cara buka mata?", "cara jalan?"];
+                    reply += " Eh, " + getRandomItem(topics);
+                }
+                if (Math.random() < 0.2) reply += " " + getRandomItem(koreanWords);
+                if (Math.random() < 0.08) reply = getMultipleKasar(5) + "! " + reply;
+            } else {
+                reply += getRandomItem(basabasiBaik);
+                if (Math.random() < 0.2) {
+                    const quotes = ["Jangan lupa bersyukur.", "Hidup itu indah.", "Semoga hari Anda baik."];
+                    reply += " " + getRandomItem(quotes);
+                }
+                if (Math.random() < 0.15) reply += " " + getRandomItem(koreanWords);
+                if (Math.random() < 0.08) reply = "Selamat pagi, semoga sehat, saya siap membantu, terima kasih, semoga beruntung. " +
+                    reply;
+            }
+
+            return reply;
+        }
+
+        // ---------- HANDLE USER ----------
+        async function handleUserMessage(isResearch = false) {
+            if (isBlocked || isPunished) {
+                if (isPunished) addSystemMessage("ANDA TELAH DIBAN. TIDAK BISA CHAT.");
+                else addSystemMessage("ANDA DIBLOCK. SILAHKAN REFRESH.");
+                return;
+            }
+            if (isEvakuasi) { addSystemMessage("Tunggu evakuasi selesai."); return; }
+
+            let raw = inputField.value.trim();
+            if (!raw) return;
+
+            if (!raw.toLowerCase().includes("silahkan") && Math.random() < 0.06) {
+                addSystemMessage("(diam)");
+                inputField.value = "";
+                return;
+            }
+            if (!raw.toLowerCase().includes("terima kasih") && !raw.toLowerCase().includes("makasih") && Math.random() < 0.05) {
+                addSystemMessage("(diam)");
+                inputField.value = "";
+                return;
+            }
+
+            if (raw.length > 0 && raw.length < 5 && currentMode === "kasar" && Math.random() < 0.1) {
+                const insults = ["SALAH KETIK GOBLOK!", "BENERIN DULU TAI!", "APAAN TUH?", "GAK JELAS!"];
+                let now = new Date();
+                now.setHours(now.getHours() + 7);
+                const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                appendMessageDOM("ai", getRandomItem(insults), timeStr, true);
+                saveToLocal();
+                inputField.value = "";
+                return;
+            }
+
+            try {
+                const beep = new AudioContext();
+                const osc = beep.createOscillator();
+                osc.connect(beep.destination);
+                osc.frequency.value = 600 + Math.random() * 400;
+                osc.start();
+                setTimeout(() => osc.stop(), 80 + Math.random() * 80);
+            } catch (e) {}
+
+            lastUserMessage = raw;
+            await addMessageWithTyping("user", raw);
+            inputField.value = "";
+            inputField.style.height = "auto";
+
+            const rowThink = document.createElement("div");
+            rowThink.className = "message-row ai-row";
+            const bubbleThink = document.createElement("div");
+            bubbleThink.className = "bubble ai-bubble";
+            bubbleThink.innerHTML = `<div class="typing-indicator"><span></span><span></span><span></span></div>`;
+            rowThink.appendChild(bubbleThink);
+            chatArea.appendChild(rowThink);
+            scrollToBottom();
+
+            let delay = 400 + Math.random() * 800;
+            if (Math.random() < 0.1) delay = 5000 + Math.random() * 4000;
+
+            if (Math.random() < 0.04) {
+                delay = 8000 + Math.random() * 7000;
+                setTimeout(() => {
+                    chatArea.removeChild(rowThink);
+                    addSystemMessage("(diam)");
+                }, delay);
+                return;
+            }
+
+            if (Math.random() < 0.03) {
+                sendBtn.classList.add('btn-broken');
+                setTimeout(() => sendBtn.classList.remove('btn-broken'), 500);
+            }
+
+            if (Math.random() < 0.03) {
+                const positions = [
+                    { right: '10px', bottom: '10px', left: 'auto', top: 'auto' },
+                    { left: '10px', bottom: '10px', right: 'auto', top: 'auto' },
+                    { right: '10px', top: '10px', bottom: 'auto', left: 'auto' },
+                    { left: '10px', top: '10px', bottom: 'auto', right: 'auto' },
+                ];
+                const pos = getRandomItem(positions);
+                sendBtn.style.position = 'absolute';
+                sendBtn.style.right = pos.right;
+                sendBtn.style.left = pos.left;
+                sendBtn.style.top = pos.top;
+                sendBtn.style.bottom = pos.bottom;
+                sendBtn.style.zIndex = '10';
+                setTimeout(() => {
+                    sendBtn.style.position = '';
+                    sendBtn.style.right = '';
+                    sendBtn.style.left = '';
+                    sendBtn.style.top = '';
+                    sendBtn.style.bottom = '';
+                }, 3000);
+            }
+
+            setTimeout(async () => {
+                chatArea.removeChild(rowThink);
+                let reply = generateReply(raw);
+                await addMessageWithTyping("ai", reply);
+                questionCount++;
+                updateLevel();
+
+                if (Math.random() < 0.02 && !isPunished) {
+                    setTimeout(() => {
+                        resetChat();
+                        addSystemMessage("CHAT ILANG SENDIRI. MULAI LAGI.");
+                    }, 600000);
+                }
+
+                if (raw.toLowerCase().includes("luruskan") || raw.toLowerCase().includes("salah paham") || raw.toLowerCase()
+                    .includes("meluruskan")) {
+                    setTimeout(() => {
+                        addSystemMessage("ConeTall telah salah paham bahwa Anda ingin meluruskan kesalahpahaman.\n💀");
+                        misunderstandLevel = Math.min(100, misunderstandLevel + 10);
+                        updateMeters();
+                    }, 500);
+                }
+
+                if (raw.toLowerCase().includes("tidak") || raw.toLowerCase().includes("bukan")) {
+                    setTimeout(() => {
+                        addSystemMessage("Penolakan terdeteksi. Dugaan semakin kuat.");
+                        suspectLevel = Math.min(100, suspectLevel + 5);
+                        updateMeters();
+                        updateZone();
+                    }, 300);
+                }
+
+            }, delay);
+        }
+
+        function addSystemMessage(text) {
+            if (isPunished) return;
+            let now = new Date();
+            now.setHours(now.getHours() + 7);
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const fakeConv = { role: "ai", text, timeStr: timeStr };
+            conversation.push(fakeConv);
+            appendMessageDOM("ai", text, timeStr, false);
+            saveToLocal();
+        }
+
+        function resetChat() {
+            if (isPunished) return;
+            conversation = [];
+            questionCount = 0;
+            suspectLevel = Math.max(0, suspectLevel - 10);
+            misunderstandLevel = Math.max(0, misunderstandLevel - 10);
+            zoneLevel = Math.max(0, zoneLevel - 1);
+            redZoneMessageCount = 0;
+            updateLevel();
+            updateMeters();
+            updateZone();
+            chatArea.innerHTML = "";
+            const evakDiv = document.createElement('div');
+            evakDiv.className = 'evakuasi-overlay hidden';
+            evakDiv.id = 'evakuasiOverlay';
+            evakDiv.innerHTML = `
+                <div class="big-icon"><i class="fas fa-triangle-exclamation"></i></div>
+                <div class="evak-text">⚠️ EVAKUASI KAWASAN</div>
+                <div class="evak-sub">Percakapan dihentikan sementara karena alasan keselamatan.</div>
+                <div class="evak-sub" style="margin-top:12px;font-size:0.5rem;color:#444;" id="evakCountdown">5</div>
+            `;
+            chatArea.appendChild(evakDiv);
+            let now = new Date();
+            now.setHours(now.getHours() + 7);
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const msg = "Percakapan direset. Semua hilang. Mulai lagi.";
+            conversation.push({ role: "ai", text: msg, timeStr: timeStr });
+            appendMessageDOM("ai", msg, timeStr, false);
+            saveToLocal();
+        }
+
+        function scrollToBottom() {
+            chatArea.scrollTo({ top: chatArea.scrollHeight, behavior: "smooth" });
+            if (Math.random() < 0.08) {
+                chatArea.style.transform = "translateX(2px)";
+                setTimeout(() => chatArea.style.transform = "", 100);
+            }
+        }
+
+        function autoResize() {
+            if (isPunished) return;
+            inputField.style.height = "auto";
+            inputField.style.height = Math.min(120, inputField.scrollHeight) + "px";
+        }
+
+        // ---------- DRAWER ----------
+        function openDrawer() {
+            if (isPunished) return;
+            drawer.classList.add("open");
+            overlay.classList.add("show");
+        }
+
+        function closeDrawerFunc() {
+            drawer.classList.remove("open");
+            overlay.classList.remove("show");
+            changelogPanel.style.display = "none";
+        }
+
+        function handleReset() {
+            if (isPunished) return;
+            resetChat();
+            closeDrawerFunc();
+        }
+
+        menuBtn.addEventListener("click", openDrawer);
+        overlay.addEventListener("click", closeDrawerFunc);
+        closeDrawer.addEventListener("click", closeDrawerFunc);
+        themeToggle.addEventListener("click", () => { toggleTheme();
+            closeDrawerFunc(); });
+        modeToggle.addEventListener("click", () => { toggleMode();
+            closeDrawerFunc(); });
+        resetChatBtn.addEventListener("click", handleReset);
+        resetBtn.addEventListener("click", handleReset);
+        changelogBtn.addEventListener("click", () => {
+            if (isPunished) return;
+            if (changelogPanel.style.display === "none") changelogPanel.style.display = "block";
+            else changelogPanel.style.display = "none";
+        });
+
+        // ---------- EVENTS ----------
+        inputField.addEventListener("input", autoResize);
+        sendBtn.addEventListener("click", () => handleUserMessage(false));
+        researchBtn.addEventListener("click", () => { handleUserMessage(false); });
+        inputField.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleUserMessage(false);
+            }
+        });
+
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+        document.addEventListener('copy', (e) => e.preventDefault());
+        document.addEventListener('cut', (e) => e.preventDefault());
+
+        window.addEventListener('orientationchange', () => {
+            if (isPunished) return;
+            if (Math.random() < 0.2) {
+                chatArea.innerHTML = "";
+                setTimeout(() => renderAllMessages(), 500);
+            }
+        });
+
+        // ---------- START ----------
+        loadFromLocal();
+        if (conversation.length === 0 && !isPunished) {
+            addSystemMessage("HAI. GW CHATBOT SET. GAK PINTER. BIKIN KESEL.");
+        }
+        if (!isPunished) {
+            inputField.focus();
+        }
+        updateLevel();
+        updateMeters();
+        updateZone();
+
+        if (!isPunished) {
+            inputField.disabled = true;
+            inputField.placeholder = "Tunggu 5 detik...";
+            setTimeout(() => {
+                inputField.disabled = false;
+                inputField.placeholder = "Ketik pesan...";
+                inputField.focus();
+            }, 5000);
+        }
+
+        let lastActivity = Date.now();
+        setInterval(() => {
+            if (isPunished) return;
+            if (Date.now() - lastActivity > 60000 && !isBlocked && !isEvakuasi) {
+                addSystemMessage("Halo. Halo. Halo. Halo. Halo.");
+                lastActivity = Date.now();
+            }
+        }, 60000);
+        document.addEventListener('click', () => { lastActivity = Date.now(); });
+        document.addEventListener('keydown', () => { lastActivity = Date.now(); });
+
+        setTimeout(() => {
+            if (isPunished) return;
+            if (Math.random() < 0.3) {
+                addSystemMessage("⚠️ Login dulu.");
+                setTimeout(() => {
+                    addSystemMessage("(oke lancar)");
+                }, 2000);
+            }
+        }, 3000);
+
+        console.log("🔥 CONETALL CHATBOT SET — 60+ FITUR BIKIN KESEL + PUNISHMENT 🔥");
+        console.log("⚠️ KAWASAN RAWAN ANJING GALAK — JANGAN COBA-COBA!");
+        console.log("✅ Modern UI — ChatGPT style — Full responsive");
+    </script>
+</body>
+</html>
